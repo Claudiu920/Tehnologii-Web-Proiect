@@ -283,3 +283,16 @@ Datele nu mai stau în memorie, ci într-o bază de date relațională **MariaDB
 - [x] Etapa 9: Backend propriu (Node.js și Express)
 - [x] Etapa 10: Persistență și CRUD complet (MariaDB)
 - [ ] Etapa 11: Autentificare cu JWT
+
+### Tabel de verificare Etapa 10
+| ID | Cerință | Unde (permalink) | Cum se verifică |
+| --- | --- | --- | --- |
+| S10-R1 | Trei tabele (`users`, `categorii`, `telefoane`) cu chei primare și chei străine | `database/schema.sql#L17-L44` | citire / `SHOW TABLES`, `information_schema` |
+| S10-R2 | Datele rămân după repornirea serverului și a containerului | `docker-compose.yml` (`db_data`) | adăugare, repornire server și container, refresh |
+| S10-R3 | Lista afișează numele categoriei, adus prin `LEFT JOIN` | `backend/src/routes/telefoane.js#L11-L16` (`SELECT_TELEFON`), `backend/src/routes/categorii.js` | deschidere listă și `GET /categorii` |
+| S10-R4 | Adăugarea, modificarea, bifarea și ștergerea funcționează din interfață | `frontend/src/pages/TelefonDetaliuPage.jsx#L46-L188`, `frontend/src/components/TelefonForm.jsx` | testare fiecare operație în UI |
+| S10-R5 | Nicio interogare nu construiește SQL din valori primite de la client | `backend/src/routes/telefoane.js` (toate interogările folosesc `?`) | test titlu cu `DROP TABLE` și `GET /telefoane/1 OR 1=1` |
+| S10-R6 | `.env` nu este pe GitHub, iar aplicația nu se conectează cu `root` | `.gitignore`, `.env.example`, `backend/.gitignore`, `backend/.env.example` | verificare `git status` și fișiere repo |
+| S10-R7 | `docker compose up -d` pornește baza de date, iar `docker compose down -v` o resetează | `docker-compose.yml`, `database/schema.sql` | rulare ambele comenzi |
+| S10-R8 | Secțiunea Etapa 10 în README + Jurnal AI | `ReadMee.md`, `ai-log/ai-log-etapa10.md` | citire |
+| S10-R9 | Commit-ul `Stage 10: MariaDB and full CRUD` publicat pe GitHub | [126d208](https://github.com/Claudiu920/Tehnologii-Web-Proiect/commit/126d208) | verificare GitHub |
