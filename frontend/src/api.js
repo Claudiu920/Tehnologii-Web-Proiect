@@ -45,3 +45,7 @@ export function deleteTelefon(id) {
     method: "DELETE",
   });
 }
+
+export function fetchCategorii() {
+  return request("/categorii");
+}

@@ -4,6 +4,7 @@ import TelefonForm from "../components/TelefonForm.jsx";
 import {
   createTelefon,
   deleteTelefon,
+  fetchCategorii,
   fetchTelefoane,
   updateTelefon,
 } from "../api.js";
@@ -11,6 +12,7 @@ import styles from "./TelefoanePage.module.css";
 
 export default function TelefoanePage() {
   const [telefoane, setTelefoane] = useState([]);
+  const [categorii, setCategorii] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -18,8 +20,15 @@ export default function TelefoanePage() {
     let ignore = false;
     async function load() {
       try {
-        const data = await fetchTelefoane();
-        if (!ignore) setTelefoane(data);
+        // cele două cereri pleacă în paralel
+        const [dateTelefoane, dateCategorii] = await Promise.all([
+          fetchTelefoane(),
+          fetchCategorii(),
+        ]);
+        if (!ignore) {
+          setTelefoane(dateTelefoane);
+          setCategorii(dateCategorii);
+        }
       } catch (err) {
         if (!ignore) setError(err.message);
       } finally {
@@ -36,7 +45,7 @@ export default function TelefoanePage() {
 
   async function handleAdd(telefonNou) {
     const creat = await createTelefon(telefonNou);
-    setTelefoane((prev) => [...prev, creat]);
+    setTelefoane((prev) => [creat, ...prev]); // cele mai noi primele, ca la server
   }
 
   async function handleToggle(id) {
@@ -63,7 +72,7 @@ export default function TelefoanePage() {
     <div className={styles.grid}>
       <section className="panel">
         <h2>Adaugă telefon</h2>
-        <TelefonForm onAdd={handleAdd} />
+        <TelefonForm categorii={categorii} onSubmit={handleAdd} />
       </section>
 
       <section className="panel">

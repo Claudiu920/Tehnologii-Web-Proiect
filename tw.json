@@ -4,6 +4,8 @@
   "done": "inStoc",
   "sample": {
     "pret": 2500,
-    "stare": "nou"
-  }
+    "stare": "nou",
+    "categorie_id": 1
+  },
+  "categories": "categorii"
 }

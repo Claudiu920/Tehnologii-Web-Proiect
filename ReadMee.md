@@ -254,3 +254,32 @@ curl -s -w ' -> %{http_code}\n' -X DELETE http://localhost:3001/telefoane/4
 | S9-R5 | Fără erori CORS în consola browserului | `backend/src/app.js#L9` | verificare antet `Access-Control-Allow-Origin` și consolă browser |
 | S9-R6 | Secțiunea Etapa 9 în README + Jurnal AI | `ReadMee.md`, `ai-log/ai-log-etapa9.md` | citire |
 | S9-R7 | Commit-ul `Stage 9` publicat pe GitHub | istoricul de commit-uri | verificare GitHub |
+
+## Etapa 10: Persistență și CRUD complet (MariaDB)
+Datele nu mai stau în memorie, ci într-o bază de date relațională **MariaDB 11.4** rulată într-un container Docker (`docker-compose.yml`), cu volum persistent (`db_data`). Schema (`database/schema.sql`) conține trei tabele (`users`, `categorii` și `telefoane`) legate prin chei primare și chei străine (`ON DELETE CASCADE` pentru `user_id`, `ON DELETE SET NULL` pentru `categorie_id`), tipuri `ENUM` și `BOOLEAN`. Backendul folosește un pool de conexiuni (`mysql2/promise`), variabile din `.env` (`dotenv`), interogări parametrizate (`?`) anti-SQL Injection, un `LEFT JOIN` cu `categorii` și ruta `GET /categorii`. În frontend, formularul este refolosibil pentru adăugare și editare, cardurile afișează categoria adusă prin `JOIN`, iar pagina de detaliu permite editarea (`PATCH`) și ștergerea (`DELETE`) elementelor — completând operațiile CRUD.
+
+### Cum se rulează (Etapa 10)
+1. Pregătirea variabilelor de mediu (o singură dată, apoi se pot schimba parolele, păstrând valorile comune identice în ambele fișiere `.env`):
+   ```bash
+   cp .env.example .env
+   cp backend/.env.example backend/.env
+   ```
+2. Pornirea bazei de date MariaDB în Docker (din rădăcina repository-ului):
+   ```bash
+   docker compose up -d
+   docker compose ps
+   ```
+   *(Resetare completă la datele din `database/schema.sql`: `docker compose down -v` urmat de `docker compose up -d`.)*
+3. Pornirea backendului Express (port 3001):
+   ```bash
+   cd backend && npm install && npm run dev
+   ```
+4. Pornirea frontendului React + Vite (port 5173):
+   ```bash
+   cd frontend && npm install && npm run dev
+   ```
+
+### Stadiu
+- [x] Etapa 9: Backend propriu (Node.js și Express)
+- [x] Etapa 10: Persistență și CRUD complet (MariaDB)
+- [ ] Etapa 11: Autentificare cu JWT

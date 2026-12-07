@@ -3,11 +3,28 @@ import { STARI } from "../constants.js";
 import styles from "./TelefonForm.module.css";
 
 const TITLU_MAX = 100;
+const GOL = {
+  titlu: "",
+  pret: 2500,
+  stare: "nou",
+  categorie_id: null,
+  inStoc: true,
+};
 
-export default function TelefonForm({ onAdd }) {
-  const [titlu, setTitlu] = useState("");
-  const [pret, setPret] = useState("2500");
-  const [stare, setStare] = useState("nou");
+// Folosit și la adăugare (pagina cu lista), și la editare (pagina de detaliu).
+export default function TelefonForm({
+  categorii = [],
+  initial = GOL,
+  onSubmit,
+  submitLabel = "Adaugă",
+  resetDupaSalvare = true,
+  arataStatus = false,
+}) {
+  const [titlu, setTitlu] = useState(initial.titlu);
+  const [pret, setPret] = useState(String(initial.pret ?? GOL.pret));
+  const [stare, setStare] = useState(initial.stare ?? GOL.stare);
+  const [categorieId, setCategorieId] = useState(initial.categorie_id ?? null);
+  const [inStoc, setInStoc] = useState(initial.inStoc ?? GOL.inStoc);
   const [eroare, setEroare] = useState("");
   const [trimite, setTrimite] = useState(false);
 
@@ -37,15 +54,20 @@ export default function TelefonForm({ onAdd }) {
     setTrimite(true);
 
     try {
-      await onAdd({
+      await onSubmit({
         titlu: titlu.trim(),
         pret: Number(pret),
         stare,
-        inStoc: true,
+        categorie_id: categorieId,
+        inStoc,
       });
-      setTitlu("");
-      setPret("2500");
-      setStare("nou");
+      if (resetDupaSalvare) {
+        setTitlu(GOL.titlu);
+        setPret(String(GOL.pret));
+        setStare(GOL.stare);
+        setCategorieId(GOL.categorie_id);
+        setInStoc(GOL.inStoc);
+      }
     } catch (err) {
       setEroare(err.message);
     } finally {
@@ -94,6 +116,37 @@ export default function TelefonForm({ onAdd }) {
         </select>
       </label>
 
+      <label>
+        Categorie
+        {/* valorile din select sunt text; se convertesc înapoi în număr sau null */}
+        <select
+          value={categorieId ?? ""}
+          onChange={(e) =>
+            setCategorieId(e.target.value === "" ? null : Number(e.target.value))
+          }
+          data-testid="form-categorie_id"
+        >
+          <option value="">Fără categorie</option>
+          {categorii.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.nume}
+            </option>
+          ))}
+        </select>
+      </label>
+
+      {arataStatus && (
+        <label className={styles.checkbox}>
+          <input
+            type="checkbox"
+            checked={inStoc}
+            onChange={(e) => setInStoc(e.target.checked)}
+            data-testid="form-inStoc"
+          />
+          În stoc
+        </label>
+      )}
+
       {eroare && (
         <p className="error" data-testid="form-error">
           {eroare}
@@ -101,7 +154,7 @@ export default function TelefonForm({ onAdd }) {
       )}
 
       <button type="submit" className="btn" disabled={trimite} data-testid="form-submit">
-        {trimite ? "Se salvează..." : "Adaugă"}
+        {trimite ? "Se salvează..." : submitLabel}
       </button>
     </form>
   );
